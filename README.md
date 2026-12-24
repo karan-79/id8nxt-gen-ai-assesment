@@ -4,6 +4,8 @@ A Python CLI that checks a customer support reply against a policy, one claim at
 
 ## Quick start
 
+Open [demo.html](demo.html) in a browser after cloning the repo. Select a finding to highlight the relevant policy sentence or view the JSON for any of the five recorded examples.
+
 Run the five examples with Python 3.10 or newer. The demo uses only the standard library.
 
 ```sh

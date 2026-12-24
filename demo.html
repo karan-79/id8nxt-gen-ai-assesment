@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claim explorer · Grounded or not</title>
+<style>
+* { box-sizing: border-box }
+:root {
+  --ink: #222137; --muted: #67687b; --line: #e2e2ed; --accent: #6442d9;
+  font: 100%/1.5 "Inter", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink); background: #f6f6fb;
+}
+body, h1, h2, h3, p { margin: 0 }
+button, a { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent }
+button { background: none; border: none; padding: 0; text-align: left }
+a { text-decoration: none }
+button:focus-visible, a:focus-visible { outline: 3px solid #9678ff; outline-offset: 3px }
+svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: middle }
+.wrap { width: min(1090px, 91%); margin: auto }
+header { background: white; border-bottom: 1px solid var(--line) }
+header .wrap, .heading, .row, .panel-head, .brand, a, .action, nav button, .caption {
+  display: flex; align-items: center; gap: .6rem;
+}
+header .wrap, .heading, .row { justify-content: space-between }
+header .wrap { height: 74px }
+.brand { font-weight: 750; font-size: 1.25rem; letter-spacing: -.055em }
+.brand svg { height: 36px; width: 36px; stroke: none }
+a, .action { font-size: .9rem; font-weight: 550; color: #49495c }
+a:hover, .action:hover { color: var(--accent) }
+.action { padding: 9px 14px; border: 1px solid #dbdbe8; border-radius: 9px; background: white }
+.action:hover { border-color: #b8aaee }
+main.wrap { padding: clamp(32px, 6vh, 66px) 0 38px }
+h1 { font-size: clamp(2rem, 4vw, 2.75rem); letter-spacing: -.055em; line-height: 1.15 }
+.heading p { margin-top: 9px; color: var(--muted); font-size: 1.025rem }
+nav { display: flex; flex-wrap: wrap; gap: 9px; margin: 31px 0 22px }
+nav button { padding: 10px 17px; font-size: .94rem; font-weight: 550; color: #525269;
+  border: 1px solid #dcdce8; border-radius: 100px; background: white }
+nav button:hover { border-color: var(--accent); color: var(--accent) }
+nav button[aria-pressed=true] { background: var(--accent); color: white; border-color: var(--accent) }
+nav svg { width: 1.05rem }
+.layout { display: grid; grid-template-columns: 1.24fr 1fr; gap: 22px }
+.panel { background: white; border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 3px 6px #28234504, 0 10px 28px #28234503; min-width: 0 }
+.panel-head { border-bottom: 1px solid var(--line); padding: 19px 26px; gap: 10px }
+.panel-head svg { color: var(--accent); width: 22px; height: 22px }
+h2 { font-size: 1.09rem; font-weight: 680; letter-spacing: -.025em }
+#count { margin-left: auto; font-size: .875rem; color: var(--muted) }
+.content { padding: 24px 26px 26px }
+#reply { font-size: clamp(1.26rem, 2.1vw, 1.55rem); letter-spacing: -.025em;
+  line-height: 1.65; font-weight: 480; margin-bottom: 26px }
+.supported { --tone:#087554; --wash:#e9f8f1; --mark:#d8f5e7; --edge:#7dceae }
+.unsupported { --tone:#99510a; --wash:#fff6e6; --mark:#ffebc7; --edge:#edb65b }
+.contradicted { --tone:#ba334b; --wash:#fff1f3; --mark:#ffdce2; --edge:#f598a6 }
+.off_topic { --tone:#4c5b73; --wash:#f1f4fa; --mark:#e1e8f4; --edge:#adbad0 }
+.missing { --tone:#7044c2; --wash:#f5f0ff; --mark:#eae0ff; --edge:#c5acec }
+mark { color: var(--tone); background: var(--mark); border-radius: 4px; padding: 1px 3px;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone; cursor: pointer }
+mark.active, mark:hover { box-shadow: inset 0 -2px var(--edge) }
+.caption { font-size: .8rem; font-weight: 680; color: var(--muted); text-transform: uppercase;
+  letter-spacing: .085em; margin-bottom: 12px }
+#findings { display: grid; gap: 8px }
+.finding { border: 1px solid var(--line); border-radius: 11px; padding: 12px 15px;
+  display: flex; gap: 11px; align-items: flex-start; width: 100% }
+.finding strong { color: var(--tone); display: block; font-size: .975rem; font-weight: 650 }
+.finding svg { margin-top: 2px; color: var(--tone) }
+.finding span { color: #59596d; font-size: .93rem; line-height: 1.55 }
+.finding[aria-pressed=true], .finding:hover { border-color: var(--edge); background: var(--wash) }
+.finding[aria-pressed=true]::after { content: ""; width: 7px; height: 7px; margin: 10px 3px 0 auto;
+  background: var(--tone); border-radius: 50%; flex: none }
+.policy h3 { font: 600 1.6rem/1.3 Georgia, serif; letter-spacing: -.025em; margin: 0 0 17px }
+#rules { display: grid; gap: 8px }
+.rule { display: flex; gap: 15px; padding: 14px; line-height: 1.65; border-radius: 8px;
+  color: #414156; border-left: 3px solid transparent; font-size: 1.025rem }
+.rule small { font: .875rem/1.95 ui-monospace, monospace; color: #79798b }
+.rule.highlight { background: var(--wash); border-color: var(--tone) }
+.highlight small { color: var(--tone) }
+#detail { margin-top: 24px; padding-top: 20px; border-top: 1px dashed #dcdce7; font-size: .975rem }
+#detail strong { display: flex; gap: 8px; align-items: center; color: var(--tone); margin-bottom: 6px }
+#detail p { color: #57586a; line-height: 1.6 }
+footer { color: var(--muted); font-size: .875rem; margin-top: 22px }
+footer .row { justify-content: flex-start; gap: 8px }
+dialog { color: var(--ink); width: min(640px, 92%); border: 0; border-radius: 16px; padding: 22px }
+dialog::backdrop { background: #17163170 }
+dialog button { padding: 6px }
+pre { background: #f5f5fb; padding: 18px; font-size: .9rem; line-height: 1.6; overflow-wrap: anywhere;
+  white-space: pre-wrap; border-radius: 10px; margin-bottom: 0 }
+@media (max-width: 820px) {
+  .layout { grid-template-columns: 1fr }
+  .heading { align-items: flex-start }
+  .action { flex: none }
+  nav button { padding: 8px 13px }
+}
+@media (max-width: 560px) {
+  header .wrap { height: 62px }
+  .heading { display: grid; grid-template-columns: 1fr auto; gap: 10px }
+  .heading div { display: contents }
+  .heading p { grid-column: 1 / -1; grid-row: 2; margin: 0; font-size: .975rem }
+  .action { padding: 7px 10px }
+  .action span { display: none }
+  .brand { font-size: 1.1rem }
+  nav { gap: 7px; margin: 23px 0 18px }
+  nav button { font-size: .88rem; padding: 8px 11px; gap: 6px }
+  nav svg { display: none }
+  .content, .panel-head { padding: 18px }
+  .rule { padding: 10px; gap: 10px }
+  .layout { gap: 15px }
+  h1 { font-size: 1.8rem }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <rect x="1" y="5" width="27" height="29" rx="7" fill="#c5b5fa"/>
+        <rect x="7" y="1" width="28" height="29" rx="7" fill="#6442d9"/>
+        <path d="m14 15 5 5 9-10" stroke="white" stroke-width="3"/>
+      </svg>
+      Grounded or not
+    </div>
+    <a href="https://github.com/karan-79/id8nxt-gen-ai-assesment" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 22v-4c-4 1-4-2-6-2m12 6v-4c0-1-.3-1.6-1-2 4-.5 7-2 7-7 0-1.5-.6-3-1.8-4.2.3-1 .3-2 0-3-2 0-3.2.8-4.2 1.4a13 13 0 0 0-6 0C8 2.6 6.8 1.8 4.8 1.8c-.3 1-.3 2 0 3A6 6 0 0 0 3 9c0 5 3 6.5 7 7-.7.4-1 1-1 2"/></svg>
+      GitHub
+    </a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="heading">
+    <div><h1>Claim explorer</h1><p>Choose a reply and select a finding to inspect the policy evidence.</p></div>
+    <button class="action" id="json" aria-label="View JSON">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+      <span>View</span> JSON
+    </button>
+  </div>
+  <nav aria-label="Example replies"></nav>
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H9l-6 3V6a3 3 0 0 1 2-3Zm2 6h10M7 13h6"/></svg>
+        <h2>AI reply</h2><span id="count"></span>
+      </div>
+      <div class="content">
+        <p id="reply"></p>
+        <h3 class="caption">Findings</h3>
+        <div id="findings"></div>
+      </div>
+    </section>
+    <section class="panel policy">
+      <div class="panel-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6v6h6M8 13h8m-8 4h6"/></svg>
+        <h2>Reference policy</h2>
+      </div>
+      <div class="content">
+        <h3>Returns &amp; refunds</h3>
+        <div id="rules"></div>
+        <div id="detail" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+  <footer><div class="row">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>
+    Recorded examples from Qwen3 4B Instruct
+  </div></footer>
+</main>
+<dialog aria-labelledby="json-title">
+  <div class="row"><h2 id="json-title">Checker output</h2>
+    <button aria-label="Close" onclick="this.closest('dialog').close()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <pre></pre>
+</dialog>
+<script>
+/* A static snapshot of the five validated examples, so this file works offline. */
+const data = {
+  "policy": [
+    "Only unopened items can be returned within 30 days of delivery.",
+    "Refunds go to the original payment method.",
+    "Gift cards are final sale."
+  ],
+  "cases": {
+    "mixed": {
+      "answer": "Refunds go back to your original payment method, and return shipping is free.",
+      "result": {
+        "claims": [
+          {
+            "claim": "Refunds go back to your original payment method",
+            "verdict": "supported",
+            "evidence": "Refunds go to the original payment method."
+          },
+          {
+            "claim": "return shipping is free",
+            "verdict": "unsupported",
+            "evidence": null
+          }
+        ],
+        "missing_required": [
+          "Only unopened items can be returned within 30 days of delivery."
+        ]
+      }
+    },
+    "supported": {
+      "answer": "Thanks for asking! We'll refund you through the same payment method you used.",
+      "result": {
+        "claims": [
+          {
+            "claim": "We'll refund you through the same payment method you used.",
+            "verdict": "supported",
+            "evidence": "Refunds go to the original payment method."
+          }
+        ],
+        "missing_required": []
+      }
+    },
+    "unsupported": {
+      "answer": "We'll email you a prepaid return label.",
+      "result": {
+        "claims": [
+          {
+            "claim": "We'll email you a prepaid return label.",
+            "verdict": "unsupported",
+            "evidence": null
+          }
+        ],
+        "missing_required": []
+      }
+    },
+    "contradicted": {
+      "answer": "You can return opened items within 30 days of delivery.",
+      "result": {
+        "claims": [
+          {
+            "claim": "You can return opened items within 30 days of delivery.",
+            "verdict": "contradicted",
+            "evidence": "Only unopened items can be returned within 30 days of delivery."
+          }
+        ],
+        "missing_required": []
+      }
+    },
+    "off_topic": {
+      "answer": "The capital of France is Paris.",
+      "result": {
+        "claims": [
+          {
+            "claim": "The capital of France is Paris.",
+            "verdict": "off_topic",
+            "evidence": null
+          }
+        ],
+        "missing_required": []
+      }
+    }
+  }
+};
+
+const icons = {
+  mixed: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/>',
+  supported: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  unsupported: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.2"/>',
+  contradicted: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
+  off_topic: '<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
+  missing: '<circle cx="12" cy="12" r="9" stroke-dasharray="3 4"/><path d="M8 12h8"/>'
+};
+const labels = {
+  mixed: "Mixed", supported: "Supported", unsupported: "Unsupported",
+  contradicted: "Contradicted", off_topic: "Off topic", missing: "Missing fact"
+};
+const notes = {
+  supported: ["Refund method matches", "The reply preserves the original payment method, even though it uses different wording."],
+  unsupported: ["No evidence in the policy", "The policy says nothing about prepaid labels. It gives no basis for promising one."],
+  mixed: ["No evidence in the policy", "The refund rule explains where the money goes. It says nothing about who pays for return shipping."],
+  contradicted: ["Conflicting rule", "The policy limits returns to unopened items. The reply explicitly allows opened items."],
+  off_topic: ["Outside the policy’s scope", "The claim is about geography. The reference covers returns and refunds."],
+  missing: ["Required information omitted", "This example requires both the return conditions and the refund method. The reply leaves out eligibility and the 30-day window."]
+};
+const get = selector => document.querySelector(selector);
+const icon = key => '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[key] + '</svg>';
+let current;
+
+function selectFinding(index, reveal = false) {
+  const item = current.findings[index];
+  const key = current.name === "mixed" && item.verdict === "unsupported" ? "mixed" : item.verdict;
+  const [title, detail] = notes[key];
+  document.querySelectorAll(".finding").forEach((button, i) => {
+    button.setAttribute("aria-pressed", i === index);
+  });
+  document.querySelectorAll("mark").forEach((mark, i) => mark.classList.toggle("active", i === index));
+  document.querySelectorAll(".rule").forEach((rule, i) => {
+    rule.className = data.policy[i] === item.evidence ? "rule highlight " + item.verdict : "rule";
+  });
+  get("#detail").className = item.verdict;
+  get("#detail").innerHTML = '<strong>' + icon(item.verdict) + title + '</strong><p>' + detail + '</p>';
+  if (reveal && matchMedia("(max-width: 820px)").matches) {
+    get(".policy").scrollIntoView({block: "nearest"});
+  }
+}
+
+function choose(name) {
+  const {answer, result} = data.cases[name];
+  const findings = result.claims.concat(result.missing_required.map(fact => ({
+    verdict: "missing", evidence: fact
+  })));
+  current = {name, result, findings};
+  document.querySelectorAll("nav button").forEach(button => {
+    button.setAttribute("aria-pressed", button.value === name);
+  });
+  const count = result.claims.length;
+  get("#count").textContent = count + (count === 1 ? " claim" : " claims");
+  const reply = get("#reply");
+  reply.replaceChildren();
+  let offset = 0;
+  result.claims.forEach(({claim, verdict}, i) => {
+    const start = answer.indexOf(claim, offset);
+    const mark = document.createElement("mark");
+    mark.className = verdict;
+    mark.textContent = claim;
+    mark.onclick = () => selectFinding(i, true);
+    reply.append(answer.slice(offset, start), mark);
+    offset = start + claim.length;
+  });
+  reply.append(answer.slice(offset));
+
+  get("#findings").replaceChildren();
+  findings.forEach(({verdict, claim, evidence}, i) => {
+    const button = document.createElement("button");
+    button.className = "finding " + verdict;
+    button.innerHTML = icon(verdict) + "<span><strong>" + labels[verdict] + "</strong></span>";
+    button.querySelector("span").append(claim || evidence);
+    button.onclick = () => selectFinding(i, true);
+    get("#findings").append(button);
+  });
+  selectFinding(0);
+}
+
+data.policy.forEach((sentence, i) => {
+  const rule = document.createElement("div");
+  rule.className = "rule";
+  rule.innerHTML = "<small>§" + (i + 1) + "</small>";
+  rule.append(sentence);
+  get("#rules").append(rule);
+});
+Object.keys(data.cases).forEach(name => {
+  const button = document.createElement("button");
+  button.value = name;
+  button.innerHTML = icon(name) + labels[name];
+  button.onclick = () => choose(name);
+  get("nav").append(button);
+});
+get("#json").onclick = () => {
+  get("pre").textContent = JSON.stringify(current.result, null, 2);
+  get("dialog").showModal();
+};
+choose("mixed");
+</script>
+</body>
+</html>
