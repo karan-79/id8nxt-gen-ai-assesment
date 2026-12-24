@@ -1,10 +1,12 @@
-# Grounded or not
+# AI Answer Grounding Checker
+
+**[Live demo](https://grounded-claim-review-79.velvetyskylark8.chatgpt.site/)** · Explore five recorded replies, select a finding to inspect the policy evidence, or view the JSON output.
 
 A Python CLI that checks a customer support reply against a policy, one claim at a time. It quotes the policy when a claim is supported or contradicted and flags any required facts the reply leaves out.
 
 ## Quick start
 
-Open [demo.html](demo.html) in a browser after cloning the repo. Select a finding to highlight the relevant policy sentence or view the JSON for any of the five recorded examples.
+For offline viewing, open [demo.html](demo.html) in a browser after cloning the repo.
 
 Run the five examples with Python 3.10 or newer. The demo uses only the standard library.
 
