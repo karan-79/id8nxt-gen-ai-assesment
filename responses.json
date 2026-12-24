@@ -1,0 +1,61 @@
+{
+  "supported": {
+    "claims": [
+      {
+        "claim": "We'll refund you through the same payment method you used.",
+        "verdict": "supported",
+        "evidence": "Refunds go to the original payment method."
+      }
+    ],
+    "covered_required": [
+      "Refunds go to the original payment method."
+    ]
+  },
+  "unsupported": {
+    "claims": [
+      {
+        "claim": "We'll email you a prepaid return label.",
+        "verdict": "unsupported",
+        "evidence": ""
+      }
+    ],
+    "covered_required": []
+  },
+  "mixed": {
+    "claims": [
+      {
+        "claim": "Refunds go back to your original payment method",
+        "verdict": "supported",
+        "evidence": "Refunds go to the original payment method."
+      },
+      {
+        "claim": "return shipping is free",
+        "verdict": "unsupported",
+        "evidence": ""
+      }
+    ],
+    "covered_required": [
+      "Refunds go to the original payment method."
+    ]
+  },
+  "contradiction": {
+    "claims": [
+      {
+        "claim": "You can return opened items within 30 days of delivery.",
+        "verdict": "contradicted",
+        "evidence": "Only unopened items can be returned within 30 days of delivery."
+      }
+    ],
+    "covered_required": []
+  },
+  "off topic": {
+    "claims": [
+      {
+        "claim": "The capital of France is Paris.",
+        "verdict": "off_topic",
+        "evidence": ""
+      }
+    ],
+    "covered_required": []
+  }
+}
